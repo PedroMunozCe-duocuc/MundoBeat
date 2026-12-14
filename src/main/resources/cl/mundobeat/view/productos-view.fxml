@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.mundobeat.controller.ProductosController">
+    <top>
+        <VBox spacing="8" BorderPane.alignment="CENTER">
+            <padding><Insets top="16" right="18" bottom="12" left="18"/></padding>
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="MundoBeat"/>
+                <Label text="Gestión de productos"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Abrir ventas y mantenciones" onAction="#abrirVentas"/>
+            </HBox>
+            <Separator/>
+        </VBox>
+    </top>
+    <center>
+        <SplitPane dividerPositions="0.37">
+            <items>
+                <VBox spacing="10">
+                    <padding><Insets top="8" right="14" bottom="12" left="18"/></padding>
+                    <Label text="Datos del producto"/>
+                    <GridPane hgap="8" vgap="9">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="105"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Tipo" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="tipoCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        <Label text="Código" GridPane.rowIndex="1"/>
+                        <TextField fx:id="codigoField" promptText="Ej. INS002" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label text="Nombre" GridPane.rowIndex="2"/>
+                        <TextField fx:id="nombreField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label text="Precio base" GridPane.rowIndex="3"/>
+                        <TextField fx:id="precioField" promptText="Ej. 150000" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label text="Stock" GridPane.rowIndex="4"/>
+                        <TextField fx:id="stockField" promptText="Ej. 5" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+                        <Label fx:id="atributo1Label" text="Atributo 1" GridPane.rowIndex="5"/>
+                        <TextField fx:id="atributo1Field" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                        <Label fx:id="atributo2Label" text="Atributo 2" GridPane.rowIndex="6"/>
+                        <TextField fx:id="atributo2Field" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+                        <Label fx:id="atributo3Label" text="Atributo 3" GridPane.rowIndex="7"/>
+                        <TextField fx:id="atributo3Field" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+                    </GridPane>
+                    <HBox spacing="8">
+                        <Button text="Guardar / actualizar" onAction="#guardarProducto" defaultButton="true"/>
+                        <Button text="Limpiar" onAction="#limpiarFormulario"/>
+                    </HBox>
+                    <Button text="Eliminar seleccionado" onAction="#eliminarProducto"/>
+                    <Label fx:id="estadoLabel" wrapText="true"/>
+                    <Label text="Al seleccionar una fila puedes editar sus datos." wrapText="true"/>
+                </VBox>
+                <VBox spacing="10">
+                    <padding><Insets top="8" right="18" bottom="12" left="14"/></padding>
+                    <Label text="Inventario"/>
+                    <TextField fx:id="buscarField" promptText="Buscar por código o nombre..."/>
+                    <TableView fx:id="tablaProductos" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="codigoCol" text="Código" prefWidth="85"/>
+                            <TableColumn fx:id="nombreCol" text="Producto" prefWidth="155"/>
+                            <TableColumn fx:id="tipoCol" text="Tipo" prefWidth="95"/>
+                            <TableColumn fx:id="detalleCol" text="Características" prefWidth="145"/>
+                            <TableColumn fx:id="precioCol" text="Precio final" prefWidth="105"/>
+                            <TableColumn fx:id="stockCol" text="Stock" prefWidth="55"/>
+                        </columns>
+                    </TableView>
+                    <Label text="El precio mostrado considera las reglas de cálculo de cada tipo de producto." wrapText="true"/>
+                </VBox>
+            </items>
+        </SplitPane>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT">
+            <padding><Insets top="7" right="18" bottom="10" left="18"/></padding>
+            <Label text="MundoBeat · Gestión de inventario"/>
+        </HBox>
+    </bottom>
+</BorderPane>

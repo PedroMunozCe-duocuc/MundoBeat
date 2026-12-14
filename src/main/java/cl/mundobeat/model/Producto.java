@@ -31,7 +31,7 @@ public abstract class Producto {
     }
 
     public void setNombre(String nombre) {
-        if (nombre == null || nombre.isEmpty()) {
+        if (nombre == null || nombre.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre no puede ser nulo ni vacío.");
         }
         this.nombre = nombre.trim();

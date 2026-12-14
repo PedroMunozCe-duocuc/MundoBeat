@@ -1,0 +1,147 @@
+package cl.mundobeat.controller;
+
+import cl.mundobeat.AppData;
+import cl.mundobeat.interfaces.Mantenible;
+import cl.mundobeat.model.*;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
+import java.time.LocalDate;
+import java.util.ArrayList;
+
+public class VentasController {
+    @FXML private TextField nombreClienteField, rutClienteField, correoClienteField, telefonoClienteField;
+    @FXML private ComboBox<Producto> productoCombo;
+    @FXML private TextField cantidadField;
+    @FXML private TableView<DetalleVenta> detallesTabla;
+    @FXML private TableColumn<DetalleVenta, String> detalleProductoCol, detalleCantidadCol, detalleSubtotalCol;
+    @FXML private Label totalLabel, ventaEstadoLabel;
+
+    @FXML private TextField mantNombreField, mantRutField, mantCorreoField, mantTelefonoField;
+    @FXML private ComboBox<Producto> productoMantCombo;
+    @FXML private Label costoMantLabel, descripcionMantLabel, mantEstadoLabel;
+
+    private final ObservableList<DetalleVenta> detallesActuales = FXCollections.observableArrayList();
+
+    @FXML
+    private void initialize() {
+        productoCombo.setItems(AppData.productos);
+        productoCombo.setCellFactory(list -> new ListCell<>() {
+            @Override protected void updateItem(Producto p, boolean empty) {
+                super.updateItem(p, empty);
+                setText(empty || p == null ? null : p.getNombre() + " (" + p.getCodigo() + ") - " + moneda(p.calcularPrecioFinal()));
+            }
+        });
+        productoCombo.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(Producto p, boolean empty) {
+                super.updateItem(p, empty);
+                setText(empty || p == null ? "Selecciona un producto" : p.getNombre() + " (" + p.getCodigo() + ")");
+            }
+        });
+
+        detalleProductoCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProducto().getNombre()));
+        detalleCantidadCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getCantidad())));
+        detalleSubtotalCol.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getSubtotal())));
+        detallesTabla.setItems(detallesActuales);
+        productoMantCombo.setItems(FXCollections.observableArrayList(
+                AppData.productos.stream().filter(p -> p instanceof Mantenible).toList()));
+        productoMantCombo.setCellFactory(list -> new ListCell<>() {
+            @Override protected void updateItem(Producto p, boolean empty) {
+                super.updateItem(p, empty);
+                setText(empty || p == null ? null : p.getNombre() + " (" + p.getCodigo() + ")");
+            }
+        });
+        productoMantCombo.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(Producto p, boolean empty) {
+                super.updateItem(p, empty);
+                setText(empty || p == null ? "Selecciona instrumento o amplificador" : p.getNombre());
+            }
+        });
+        productoMantCombo.setOnAction(e -> mostrarInfoMantencion());
+        actualizarTotal();
+    }
+
+    @FXML private void agregarDetalle() {
+        try {
+            Producto p = productoCombo.getValue();
+            if (p == null) throw new IllegalArgumentException("Selecciona un producto.");
+            int cantidad = Integer.parseInt(cantidadField.getText().trim());
+            if (cantidad <= 0) throw new IllegalArgumentException("La cantidad debe ser mayor que cero.");
+            int reservado = detallesActuales.stream().filter(d -> d.getProducto() == p).mapToInt(DetalleVenta::getCantidad).sum();
+            if (cantidad + reservado > p.getStock()) throw new IllegalArgumentException("Stock insuficiente. Disponible: " + (p.getStock() - reservado));
+            detallesActuales.add(new DetalleVenta(p, cantidad));
+            cantidadField.clear();
+            actualizarTotal();
+        } catch (NumberFormatException e) { aviso("Cantidad inválida", "Ingresa una cantidad entera."); }
+          catch (IllegalArgumentException e) { aviso("No se pudo agregar", e.getMessage()); }
+    }
+
+    @FXML private void quitarDetalle() {
+        DetalleVenta d = detallesTabla.getSelectionModel().getSelectedItem();
+        if (d == null) { aviso("Selecciona un detalle", "Selecciona una fila para quitarla."); return; }
+        detallesActuales.remove(d);
+        actualizarTotal();
+    }
+
+    @FXML private void registrarVenta() {
+        try {
+            if (detallesActuales.isEmpty()) throw new IllegalArgumentException("Agrega al menos un producto a la venta.");
+            Cliente cliente = obtenerCliente(nombreClienteField, rutClienteField, correoClienteField, telefonoClienteField);
+            Venta venta = new Venta(AppData.siguienteVentaId(), LocalDate.now(), cliente);
+            for (DetalleVenta d : detallesActuales) {
+                if (d.getCantidad() > d.getProducto().getStock()) throw new IllegalArgumentException("Stock insuficiente para " + d.getProducto().getNombre());
+                venta.agregarDetalle(d);
+            }
+            for (DetalleVenta d : detallesActuales) d.getProducto().setStock(d.getProducto().getStock() - d.getCantidad());
+            AppData.clientes.add(cliente);
+            AppData.ventas.add(venta);
+            ventaEstadoLabel.setText("Venta N° " + venta.getIdVenta() + " registrada. Total: " + moneda(venta.getTotal()));
+            detallesActuales.clear();
+            actualizarTotal();
+            limpiarClienteVenta();
+        } catch (IllegalArgumentException e) { aviso("No se pudo registrar la venta", e.getMessage()); }
+    }
+
+    @FXML private void registrarMantencion() {
+        try {
+            Producto p = productoMantCombo.getValue();
+            if (!(p instanceof Mantenible mantenible)) throw new IllegalArgumentException("Selecciona un instrumento o amplificador.");
+            Cliente cliente = obtenerCliente(mantNombreField, mantRutField, mantCorreoField, mantTelefonoField);
+            Mantencion m = new Mantencion(AppData.siguienteMantencionId(), LocalDate.now(), cliente, mantenible);
+            AppData.clientes.add(cliente);
+            AppData.mantenciones.add(m);
+            mantEstadoLabel.setText("Mantención N° " + m.getIdMantencion() + " registrada. Costo: " + moneda(m.getCosto()));
+            limpiarClienteMantencion();
+        } catch (IllegalArgumentException e) { aviso("No se pudo registrar la mantención", e.getMessage()); }
+    }
+
+    private Cliente obtenerCliente(TextField nombre, TextField rut, TextField correo, TextField telefono) {
+        return new Cliente(AppData.siguienteClienteId(), nombre.getText().trim(), rut.getText().trim(),
+                correo.getText().trim(), telefono.getText().trim());
+    }
+    private void mostrarInfoMantencion() {
+        Producto p = productoMantCombo.getValue();
+        if (p instanceof Mantenible m) {
+            costoMantLabel.setText(moneda(m.calcularCostoMantencion()));
+            descripcionMantLabel.setText(m.descripcionMantencion());
+        } else {
+            costoMantLabel.setText("-");
+            descripcionMantLabel.setText("Selecciona un producto mantenible.");
+        }
+    }
+    private void actualizarTotal() {
+        double total = detallesActuales.stream().mapToDouble(DetalleVenta::getSubtotal).sum();
+        totalLabel.setText("Total: " + moneda(total));
+    }
+    private void limpiarClienteVenta() { nombreClienteField.clear(); rutClienteField.clear(); correoClienteField.clear(); telefonoClienteField.clear(); }
+    private void limpiarClienteMantencion() { mantNombreField.clear(); mantRutField.clear(); mantCorreoField.clear(); mantTelefonoField.clear(); }
+    @FXML private void cerrarVentana() { ((Stage) totalLabel.getScene().getWindow()).close(); }
+    private String moneda(double v) { return "$" + String.format("%,.0f", v); }
+    private void aviso(String titulo, String mensaje) {
+        Alert a = new Alert(Alert.AlertType.WARNING, mensaje, ButtonType.OK);
+        a.setTitle("MundoBeat"); a.setHeaderText(titulo); a.showAndWait();
+    }
+}

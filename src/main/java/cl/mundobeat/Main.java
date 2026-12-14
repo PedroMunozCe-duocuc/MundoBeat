@@ -1,58 +1,24 @@
 package cl.mundobeat;
 
-import cl.mundobeat.model.Accesorio;
-import cl.mundobeat.model.Producto;
-import cl.mundobeat.model.Amplificador;
-import cl.mundobeat.model.Instrumento;
-import cl.mundobeat.interfaces.Mantenible;
-import java.util.ArrayList;
-import cl.mundobeat.model.Cliente;
-import cl.mundobeat.model.DetalleVenta;
-import java.time.LocalDate;
-import cl.mundobeat.model.Venta;
-import cl.mundobeat.model.Mantencion;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
+public class Main extends Application {
+    @Override
+    public void start(Stage stage) throws Exception {
+        AppData.cargarDatosDemo();
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/mundobeat/view/productos-view.fxml"));
+        Scene scene = new Scene(loader.load(), 1050, 680);
+        stage.setTitle("MundoBeat | Gestión de productos");
+        stage.setScene(scene);
+        stage.setMinWidth(900);
+        stage.setMinHeight(600);
+        stage.show();
+    }
+
     public static void main(String[] args) {
-        // Cliente de prueba
-        Cliente cliente = new Cliente(
-                1,
-                "Juan Perez",
-                "11.111.111-1",
-                "juan@gmail.com",
-                "912345678"
-        );
-
-// Instrumento
-        Instrumento guitarra = new Instrumento(
-                "INS010", "Guitarra Fender", 300000, 5,
-                "Fender", "Stratocaster", "Cuerda"
-        );
-
-// Amplificador
-        Amplificador amplificador = new Amplificador(
-                "AMP010", "Amplificador Vox", 400000, 3,
-                100, "Valvular"
-        );
-
-// Crear mantenciones
-        Mantencion mantencion1 = new Mantencion(
-                1, LocalDate.now(), cliente, guitarra
-        );
-
-        Mantencion mantencion2 = new Mantencion(
-                2, LocalDate.now(), cliente, amplificador
-        );
-
-// Mostrar resultados
-        System.out.println("MANTENCION 1");
-        System.out.println(mantencion1.getDescripcion());
-        System.out.println("Costo: $" + mantencion1.getCosto());
-
-        System.out.println("\nMANTENCION 2");
-        System.out.println(mantencion2.getDescripcion());
-        System.out.println("Costo: $" + mantencion2.getCosto());
+        launch(args);
     }
 }

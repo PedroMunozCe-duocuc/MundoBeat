@@ -11,7 +11,7 @@ public class Amplificador extends Producto implements Mantenible{
         super(codigo, nombre, precio, stock);
 
         setPotencia(potencia);
-        this.tipoAmplificacion = tipoAmplificacion.trim();
+        setTipoAmplificacion(tipoAmplificacion);
     }
 
     public int getPotencia() {

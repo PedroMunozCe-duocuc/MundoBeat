@@ -8,7 +8,7 @@ public class DetalleVenta {
     public DetalleVenta(Producto producto, int cantidad) {
         setProducto(producto);
         setCantidad(cantidad);
-        this.subtotal = producto.getPrecio() * cantidad;  //el subtotal no es un parámetro que se ingrese. Se calcula a raíz de otros métodos.
+        this.subtotal = producto.calcularPrecioFinal() * cantidad;  //el subtotal no es un parámetro que se ingrese. Se calcula a raíz de otros métodos.
     }
 
     public void setProducto(Producto producto) {
