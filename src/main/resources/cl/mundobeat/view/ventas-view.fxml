@@ -52,6 +52,43 @@
                         </VBox>
                     </ScrollPane>
                 </Tab>
+                <Tab text="Historial de ventas">
+                    <VBox spacing="12">
+                        <padding>
+                            <Insets top="14" right="18" bottom="18" left="18"/>
+                        </padding>
+
+                        <Label text="Ventas registradas"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+                        <TableView fx:id="tablaVentas" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colIdVenta"
+                                             text="N° Venta" prefWidth="100"/>
+                                <TableColumn fx:id="colFechaVenta"
+                                             text="Fecha" prefWidth="150"/>
+                                <TableColumn fx:id="colClienteVenta"
+                                             text="Cliente" prefWidth="220"/>
+                                <TableColumn fx:id="colTotalVenta"
+                                             text="Total" prefWidth="150"/>
+                            </columns>
+                        </TableView>
+
+                        <Label text="Detalle de la venta seleccionada"
+                               style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+                        <TableView fx:id="tablaDetalleVenta" prefHeight="180">
+                            <columns>
+                                <TableColumn fx:id="colProductoDetalle"
+                                             text="Producto" prefWidth="220"/>
+                                <TableColumn fx:id="colCantidadDetalle"
+                                             text="Cantidad" prefWidth="100"/>
+                                <TableColumn fx:id="colSubtotalDetalle"
+                                             text="Subtotal" prefWidth="150"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </Tab>
                 <Tab text="Registrar mantención">
                     <ScrollPane fitToWidth="true">
                         <VBox spacing="13">
@@ -77,6 +114,31 @@
                             </HBox>
                         </VBox>
                     </ScrollPane>
+                </Tab>
+                <Tab text="Historial de mantenciones">
+                    <VBox spacing="12">
+                        <padding>
+                            <Insets top="14" right="18" bottom="18" left="18"/>
+                        </padding>
+
+                        <Label text="Mantenciones registradas"
+                               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+                        <TableView fx:id="tablaMantenciones" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colIdMantencion"
+                                             text="N° Mantención" prefWidth="110"/>
+                                <TableColumn fx:id="colFechaMantencion"
+                                             text="Fecha" prefWidth="140"/>
+                                <TableColumn fx:id="colClienteMantencion"
+                                             text="Cliente" prefWidth="180"/>
+                                <TableColumn fx:id="colDescripcionMantencion"
+                                             text="Servicio" prefWidth="220"/>
+                                <TableColumn fx:id="colCostoMantencion"
+                                             text="Costo" prefWidth="140"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
                 </Tab>
             </tabs>
         </TabPane>
