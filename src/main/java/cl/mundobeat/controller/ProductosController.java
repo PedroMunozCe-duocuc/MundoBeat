@@ -76,13 +76,46 @@ public class ProductosController {
                 default -> nuevo = new Accesorio(codigo, nombre, precio, stock, a1, a2);
             }
             if (seleccionado == null) {
-                if (AppData.productos.stream().anyMatch(p -> p.getCodigo().equalsIgnoreCase(codigo)))
-                    throw new IllegalArgumentException("Ya existe un producto con ese código.");
+
+                // Registrar un producto nuevo
+                boolean existe = AppData.productos.stream()
+                        .anyMatch(p -> p.getCodigo().equalsIgnoreCase(codigo));
+
+                if (existe) {
+                    alerta("Código duplicado", "Ya existe un producto con ese código.");
+                    return;
+                }
+
                 AppData.productos.add(nuevo);
                 estadoLabel.setText("Producto registrado correctamente.");
+
             } else {
-                int index = AppData.productos.indexOf(seleccionado);
-                if (index >= 0) AppData.productos.set(index, nuevo);
+
+                // Actualizar el producto existente sin reemplazar el objeto
+                seleccionado.setNombre(nuevo.getNombre());
+                seleccionado.setPrecio(nuevo.getPrecio());
+                seleccionado.setStock(nuevo.getStock());
+
+                if (seleccionado instanceof Instrumento actual
+                        && nuevo instanceof Instrumento actualizado) {
+
+                    actual.setMarca(actualizado.getMarca());
+                    actual.setModelo(actualizado.getModelo());
+                    actual.setTipoInstrumento(actualizado.getTipoInstrumento());
+
+                } else if (seleccionado instanceof Amplificador actual
+                        && nuevo instanceof Amplificador actualizado) {
+
+                    actual.setPotencia(actualizado.getPotencia());
+                    actual.setTipoAmplificacion(actualizado.getTipoAmplificacion());
+
+                } else if (seleccionado instanceof Accesorio actual
+                        && nuevo instanceof Accesorio actualizado) {
+
+                    actual.setCategoria(actualizado.getCategoria());
+                    actual.setMaterial(actualizado.getMaterial());
+                }
+
                 estadoLabel.setText("Producto actualizado correctamente.");
             }
             limpiarFormulario();
