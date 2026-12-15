@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="MundoBeat (Launcher)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="cl.mundobeat.Launcher" />
+    <module name="MundoBeat" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
