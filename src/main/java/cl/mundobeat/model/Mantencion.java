@@ -34,7 +34,13 @@ public class Mantencion {
         this.fecha = fecha;
     }
 
-
+    public void setCliente(Cliente cliente) {
+        if (cliente == null) {
+            throw new IllegalArgumentException(
+                    "El cliente no puede ser nulo.");
+        }
+        this.cliente = cliente;
+    }
 
     public void setProducto(Mantenible producto) {
         if (producto == null) {
