@@ -11,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import javafx.collections.transformation.FilteredList;
 
 public class VentasController {
     @FXML private TextField nombreClienteField, rutClienteField, correoClienteField, telefonoClienteField;
@@ -46,8 +47,13 @@ public class VentasController {
         detalleCantidadCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getCantidad())));
         detalleSubtotalCol.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getSubtotal())));
         detallesTabla.setItems(detallesActuales);
-        productoMantCombo.setItems(FXCollections.observableArrayList(
-                AppData.productos.stream().filter(p -> p instanceof Mantenible).toList()));
+
+        FilteredList<Producto> productosMantenibles =
+                new FilteredList<>(AppData.productos,
+                        p -> p instanceof Mantenible);
+
+        productoMantCombo.setItems(productosMantenibles);
+
         productoMantCombo.setCellFactory(list -> new ListCell<>() {
             @Override protected void updateItem(Producto p, boolean empty) {
                 super.updateItem(p, empty);
