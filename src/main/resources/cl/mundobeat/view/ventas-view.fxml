@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.mundobeat.controller.VentasController">
+    <top>
+        <VBox spacing="8">
+            <padding><Insets top="16" right="18" bottom="10" left="18"/></padding>
+            <Label text="MundoBeat"/>
+            <Label text="Gestión de ventas y mantenciones"/>
+            <Separator/>
+        </VBox>
+    </top>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+                <Tab text="Registrar venta">
+                    <ScrollPane fitToWidth="true">
+                        <VBox spacing="12">
+                            <padding><Insets top="14" right="18" bottom="18" left="18"/></padding>
+                            <Label text="Datos del cliente"/>
+                            <GridPane hgap="10" vgap="8">
+                                <columnConstraints><ColumnConstraints minWidth="110"/><ColumnConstraints hgrow="ALWAYS"/><ColumnConstraints minWidth="100"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                                <Label text="Nombre" GridPane.rowIndex="0"/><TextField fx:id="nombreClienteField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                <Label text="RUT" GridPane.columnIndex="2" GridPane.rowIndex="0"/><TextField fx:id="rutClienteField" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                                <Label text="Correo" GridPane.rowIndex="1"/><TextField fx:id="correoClienteField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                <Label text="Teléfono" GridPane.columnIndex="2" GridPane.rowIndex="1"/><TextField fx:id="telefonoClienteField" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                            </GridPane>
+                            <Separator/>
+                            <Label text="Productos de la venta"/>
+                            <HBox spacing="8" alignment="CENTER_LEFT">
+                                <ComboBox fx:id="productoCombo" prefWidth="330" promptText="Selecciona un producto"/>
+                                <TextField fx:id="cantidadField" promptText="Cantidad" prefWidth="100"/>
+                                <Button text="Agregar producto" onAction="#agregarDetalle"/>
+                                <Button text="Quitar seleccionado" onAction="#quitarDetalle"/>
+                            </HBox>
+                            <TableView fx:id="detallesTabla" prefHeight="250">
+                                <columns>
+                                    <TableColumn fx:id="detalleProductoCol" text="Producto" prefWidth="430"/>
+                                    <TableColumn fx:id="detalleCantidadCol" text="Cantidad" prefWidth="130"/>
+                                    <TableColumn fx:id="detalleSubtotalCol" text="Subtotal" prefWidth="180"/>
+                                </columns>
+                            </TableView>
+                            <HBox alignment="CENTER_RIGHT">
+                                <Label fx:id="totalLabel" text="Total: $0"/>
+                            </HBox>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <Button text="Registrar venta" onAction="#registrarVenta" defaultButton="true"/>
+                                <Label fx:id="ventaEstadoLabel" wrapText="true"/>
+                            </HBox>
+                            <Label text="Al registrar la venta se descuenta el stock de los productos." wrapText="true"/>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+                <Tab text="Registrar mantención">
+                    <ScrollPane fitToWidth="true">
+                        <VBox spacing="13">
+                            <padding><Insets top="16" right="22" bottom="20" left="22"/></padding>
+                            <Label text="Datos del cliente"/>
+                            <GridPane hgap="10" vgap="9">
+                                <columnConstraints><ColumnConstraints minWidth="110"/><ColumnConstraints hgrow="ALWAYS"/><ColumnConstraints minWidth="100"/><ColumnConstraints hgrow="ALWAYS"/></columnConstraints>
+                                <Label text="Nombre" GridPane.rowIndex="0"/><TextField fx:id="mantNombreField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                <Label text="RUT" GridPane.columnIndex="2" GridPane.rowIndex="0"/><TextField fx:id="mantRutField" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                                <Label text="Correo" GridPane.rowIndex="1"/><TextField fx:id="mantCorreoField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                <Label text="Teléfono" GridPane.columnIndex="2" GridPane.rowIndex="1"/><TextField fx:id="mantTelefonoField" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                            </GridPane>
+                            <Separator/>
+                            <Label text="Equipo para mantención"/>
+                            <ComboBox fx:id="productoMantCombo" prefWidth="440" promptText="Selecciona instrumento o amplificador"/>
+                            <Label text="Costo estimado"/>
+                            <Label fx:id="costoMantLabel" text="-"/>
+                            <Label text="Descripción del servicio"/>
+                            <Label fx:id="descripcionMantLabel" text="Selecciona un equipo para consultar el servicio." wrapText="true"/>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <Button text="Registrar mantención" onAction="#registrarMantencion"/>
+                                <Label fx:id="mantEstadoLabel" wrapText="true"/>
+                            </HBox>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="10">
+            <padding><Insets top="8" right="18" bottom="12" left="18"/></padding>
+            <Button text="Cerrar ventana" onAction="#cerrarVentana"/>
+        </HBox>
+    </bottom>
+</BorderPane>

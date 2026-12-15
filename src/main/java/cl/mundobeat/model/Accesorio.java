@@ -43,7 +43,7 @@ public class Accesorio extends Producto {
             porcentaje=0.10;
         }else if (categoria.trim().equalsIgnoreCase("Estuches")){
             porcentaje=0.10;
-        }else if (material.trim().equalsIgnoreCase("Soporte")){
+        }else if (categoria.trim().equalsIgnoreCase("Soporte")){
             porcentaje=0.08;
         }else{porcentaje=0.03;}
         if( material.trim().equalsIgnoreCase("Cuero")){
