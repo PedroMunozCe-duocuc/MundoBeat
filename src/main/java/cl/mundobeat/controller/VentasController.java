@@ -124,9 +124,30 @@ public class VentasController {
         } catch (IllegalArgumentException e) { aviso("No se pudo registrar la mantención", e.getMessage()); }
     }
 
-    private Cliente obtenerCliente(TextField nombre, TextField rut, TextField correo, TextField telefono) {
-        return new Cliente(AppData.siguienteClienteId(), nombre.getText().trim(), rut.getText().trim(),
-                correo.getText().trim(), telefono.getText().trim());
+    private Cliente obtenerCliente(TextField nombre, TextField rut,
+                                   TextField correo, TextField telefono) {
+
+        String rutIngresado = rut.getText().trim();
+
+        // Buscar si el cliente ya existe
+        for (Cliente cliente : AppData.clientes) {
+            if (cliente.getRut().equalsIgnoreCase(rutIngresado)) {
+                cliente.setNombre(nombre.getText().trim());
+                cliente.setCorreo(correo.getText().trim());
+                cliente.setTelefono(telefono.getText().trim());
+
+                return cliente;
+            }
+        }
+
+        // Si no existe, crear uno nuevo
+        return new Cliente(
+                AppData.siguienteClienteId(),
+                nombre.getText().trim(),
+                rutIngresado,
+                correo.getText().trim(),
+                telefono.getText().trim()
+        );
     }
     private void mostrarInfoMantencion() {
         Producto p = productoMantCombo.getValue();
