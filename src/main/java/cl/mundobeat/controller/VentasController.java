@@ -10,6 +10,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javafx.collections.transformation.FilteredList;
 
@@ -24,6 +25,14 @@ public class VentasController {
     @FXML private TextField mantNombreField, mantRutField, mantCorreoField, mantTelefonoField;
     @FXML private ComboBox<Producto> productoMantCombo;
     @FXML private Label costoMantLabel, descripcionMantLabel, mantEstadoLabel;
+
+    @FXML private TableView<Venta> tablaVentas;
+    @FXML private TableColumn<Venta, String> colIdVenta, colFechaVenta, colClienteVenta, colTotalVenta;
+    @FXML private TableView<DetalleVenta> tablaDetalleVenta;
+    @FXML private TableColumn<DetalleVenta, String> colProductoDetalle, colCantidadDetalle, colSubtotalDetalle;
+    @FXML private TableView<Mantencion> tablaMantenciones;
+    @FXML private TableColumn<Mantencion, String> colIdMantencion, colFechaMantencion, colClienteMantencion,
+            colDescripcionMantencion, colCostoMantencion;
 
     private final ObservableList<DetalleVenta> detallesActuales = FXCollections.observableArrayList();
 
@@ -67,7 +76,42 @@ public class VentasController {
             }
         });
         productoMantCombo.setOnAction(e -> mostrarInfoMantencion());
+        configurarHistoriales();
         actualizarTotal();
+    }
+
+    /** Conecta las pestañas de historial con las listas compartidas de AppData. */
+    private void configurarHistoriales() {
+        DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        // Historial de ventas
+        colIdVenta.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getIdVenta())));
+        colFechaVenta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFecha().format(formatoFecha)));
+        colClienteVenta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
+        colTotalVenta.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getTotal())));
+        tablaVentas.setItems(AppData.ventas);
+
+        // Detalle de la venta seleccionada
+        colProductoDetalle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProducto().getNombre()));
+        colCantidadDetalle.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getCantidad())));
+        colSubtotalDetalle.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getSubtotal())));
+        tablaDetalleVenta.setItems(FXCollections.observableArrayList());
+
+        tablaVentas.getSelectionModel().selectedItemProperty().addListener((obs, anterior, seleccionada) -> {
+            if (seleccionada == null) {
+                tablaDetalleVenta.setItems(FXCollections.observableArrayList());
+            } else {
+                tablaDetalleVenta.setItems(FXCollections.observableArrayList(seleccionada.getDetalles()));
+            }
+        });
+
+        // Historial de mantenciones
+        colIdMantencion.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getIdMantencion())));
+        colFechaMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFecha().format(formatoFecha)));
+        colClienteMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
+        colDescripcionMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDescripcion()));
+        colCostoMantencion.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getCosto())));
+        tablaMantenciones.setItems(AppData.mantenciones);
     }
 
     @FXML private void agregarDetalle() {
