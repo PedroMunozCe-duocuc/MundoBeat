@@ -18,8 +18,24 @@ public final class AppData {
 
     public static void cargarDatosDemo() {
         if (!productos.isEmpty()) return;
+
+        // Instrumentos
         productos.add(new Instrumento("INS001", "Guitarra Stratocaster", 300000, 5, "Fender", "Stratocaster", "Cuerda"));
+        productos.add(new Instrumento("INS002", "Guitarra Les Paul Standard", 1250000, 2, "Gibson", "Les Paul Standard", "Eléctrica"));
+        productos.add(new Instrumento("INS003", "Teclado PSR-E373", 320000, 4, "Yamaha", "PSR-E373", "Teclado"));
+        productos.add(new Instrumento("INS004", "Bajo Jazz Bass", 450000, 3, "Squier", "Jazz Bass", "Bajo eléctrico"));
+
+        // Amplificadores
         productos.add(new Amplificador("AMP001", "Amplificador Vox", 400000, 3, 100, "Valvular"));
+        productos.add(new Amplificador("AMP002", "Amplificador DSL40CR", 850000, 2, 40, "Valvular"));
+        productos.add(new Amplificador("AMP003", "Amplificador Champion 20", 180000, 4, 20, "Transistor"));
+        productos.add(new Amplificador("AMP004", "Amplificador Crush 35RT", 390000, 3, 35, "Transistor"));
+
+        // Accesorios
         productos.add(new Accesorio("ACC001", "Cable de instrumento", 10000, 20, "Cables", "Plástico"));
+        productos.add(new Accesorio("ACC002", "Cuerdas EXL110", 8500, 40, "Cuerdas", "Níquel"));
+        productos.add(new Accesorio("ACC003", "Funda de guitarra acolchada", 25000, 15, "Fundas", "Nylon"));
+        productos.add(new Accesorio("ACC004", "Estuche rígido para bajo", 75000, 6, "Estuches", "Madera"));
+        productos.add(new Accesorio("ACC005", "Soporte de guitarra", 32000, 10, "Soporte", "Acero"));
     }
 }
