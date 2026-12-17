@@ -8,7 +8,6 @@ import javafx.stage.Stage;
 public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
-        AppData.cargarDatosDemo();
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/mundobeat/view/productos-view.fxml"));
         Scene scene = new Scene(loader.load(), 1050, 680);
         stage.setTitle("MundoBeat | Gestión de productos");

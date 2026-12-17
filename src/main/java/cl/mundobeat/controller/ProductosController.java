@@ -1,6 +1,5 @@
 package cl.mundobeat.controller;
 
-import cl.mundobeat.AppData;
 import cl.mundobeat.model.*;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.transformation.FilteredList;
@@ -43,7 +42,11 @@ public class ProductosController {
         precioCol.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().calcularPrecioFinal())));
         stockCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getStock())));
 
-        productos.setAll(productoRepository.listarTodos());
+        try {
+            productos.setAll(productoRepository.listarTodos());
+        } catch (RuntimeException ex) {
+            alertaConexion(ex);
+        }
         filtrados = new FilteredList<>(productos, p -> true);
 
         tablaProductos.setItems(filtrados);
@@ -133,6 +136,8 @@ public class ProductosController {
             alerta("Revisa los datos", "Precio, stock y potencia deben ser números válidos.");
         } catch (IllegalArgumentException ex) {
             alerta("No se pudo guardar", ex.getMessage());
+        } catch (RuntimeException ex) {
+            alerta("Error de base de datos", "No se pudo guardar el producto. Detalle: " + ex.getMessage());
         }
     }
 
@@ -142,7 +147,12 @@ public class ProductosController {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar " + p.getNombre() + "?", ButtonType.YES, ButtonType.NO);
         confirm.setHeaderText("Confirmar eliminación");
         if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-            productoRepository.eliminar(p.getCodigo());
+            try {
+                productoRepository.eliminar(p.getCodigo());
+            } catch (RuntimeException ex) {
+                alerta("Error de base de datos", "No se pudo eliminar el producto. Detalle: " + ex.getMessage());
+                return;
+            }
 
             productos.remove(p);
 
@@ -207,5 +217,13 @@ public class ProductosController {
     private void alerta(String titulo, String mensaje) {
         Alert a = new Alert(Alert.AlertType.WARNING, mensaje, ButtonType.OK);
         a.setTitle("MundoBeat"); a.setHeaderText(titulo); a.showAndWait();
+    }
+    private void alertaConexion(RuntimeException ex) {
+        Alert a = new Alert(Alert.AlertType.ERROR,
+                "No se pudo conectar con la base de datos.\n" +
+                "Verifica que el servidor MySQL esté encendido y vuelve a abrir la ventana.\n\n" +
+                "Detalle: " + ex.getMessage(),
+                ButtonType.OK);
+        a.setTitle("MundoBeat"); a.setHeaderText("Sin conexión a la base de datos"); a.showAndWait();
     }
 }
