@@ -18,7 +18,14 @@ public class Cliente {
         setTelefono(telefono);
     }
 
+    public Cliente(String nombre, String rut,
+                   String correo, String telefono) {
 
+        setNombre(nombre);
+        setRut(rut);
+        setCorreo(correo);
+        setTelefono(telefono);
+    }
     public int getIdCliente() {
         return idCliente;
     }

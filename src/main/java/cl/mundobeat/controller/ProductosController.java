@@ -9,6 +9,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import cl.mundobeat.persistence.repository.ProductoRepository;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 public class ProductosController {
     @FXML private ComboBox<String> tipoCombo;
@@ -19,6 +22,10 @@ public class ProductosController {
     @FXML private TableColumn<Producto, String> codigoCol, nombreCol, tipoCol, detalleCol;
     @FXML private TableColumn<Producto, String> precioCol, stockCol;
 
+    private final ProductoRepository productoRepository = new ProductoRepository();
+
+    private final ObservableList<Producto> productos =
+            FXCollections.observableArrayList();
     private Producto seleccionado;
     private FilteredList<Producto> filtrados;
 
@@ -36,7 +43,9 @@ public class ProductosController {
         precioCol.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().calcularPrecioFinal())));
         stockCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getStock())));
 
-        filtrados = new FilteredList<>(AppData.productos, p -> true);
+        productos.setAll(productoRepository.listarTodos());
+        filtrados = new FilteredList<>(productos, p -> true);
+
         tablaProductos.setItems(filtrados);
         tablaProductos.getSelectionModel().selectedItemProperty().addListener((obs, old, value) -> cargarSeleccion(value));
         buscarField.textProperty().addListener((obs, old, value) -> {
@@ -77,8 +86,7 @@ public class ProductosController {
             }
             if (seleccionado == null) {
 
-                // Registrar un producto nuevo
-                boolean existe = AppData.productos.stream()
+                boolean existe = productos.stream()
                         .anyMatch(p -> p.getCodigo().equalsIgnoreCase(codigo));
 
                 if (existe) {
@@ -86,7 +94,9 @@ public class ProductosController {
                     return;
                 }
 
-                AppData.productos.add(nuevo);
+                productoRepository.guardar(nuevo);
+                productos.add(nuevo);
+
                 estadoLabel.setText("Producto registrado correctamente.");
 
             } else {
@@ -115,7 +125,7 @@ public class ProductosController {
                     actual.setCategoria(actualizado.getCategoria());
                     actual.setMaterial(actualizado.getMaterial());
                 }
-
+                productoRepository.actualizar(seleccionado);
                 estadoLabel.setText("Producto actualizado correctamente.");
             }
             limpiarFormulario();
@@ -132,7 +142,10 @@ public class ProductosController {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "¿Eliminar " + p.getNombre() + "?", ButtonType.YES, ButtonType.NO);
         confirm.setHeaderText("Confirmar eliminación");
         if (confirm.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-            AppData.productos.remove(p);
+            productoRepository.eliminar(p.getCodigo());
+
+            productos.remove(p);
+
             limpiarFormulario();
             estadoLabel.setText("Producto eliminado.");
         }

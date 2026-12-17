@@ -13,6 +13,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javafx.collections.transformation.FilteredList;
+import cl.mundobeat.persistence.repository.ProductoRepository;
+import cl.mundobeat.persistence.repository.ClienteRepository;
+import cl.mundobeat.persistence.repository.VentaRepository;
+import cl.mundobeat.persistence.repository.MantencionRepository;
 
 public class VentasController {
     @FXML private TextField nombreClienteField, rutClienteField, correoClienteField, telefonoClienteField;
@@ -35,10 +39,19 @@ public class VentasController {
             colDescripcionMantencion, colCostoMantencion;
 
     private final ObservableList<DetalleVenta> detallesActuales = FXCollections.observableArrayList();
+    private final ProductoRepository productoRepository = new ProductoRepository();
+    private final ClienteRepository clienteRepository = new ClienteRepository();
+    private final VentaRepository ventaRepository = new VentaRepository();
+    private final ObservableList<Venta> ventas = FXCollections.observableArrayList();
+    private final MantencionRepository mantencionRepository = new MantencionRepository();
+    private final ObservableList<Mantencion> mantenciones = FXCollections.observableArrayList();
+    private final ObservableList<Producto> productos =
+            FXCollections.observableArrayList();
 
     @FXML
     private void initialize() {
-        productoCombo.setItems(AppData.productos);
+        productos.setAll(productoRepository.listarTodos());
+        productoCombo.setItems(productos);
         productoCombo.setCellFactory(list -> new ListCell<>() {
             @Override protected void updateItem(Producto p, boolean empty) {
                 super.updateItem(p, empty);
@@ -58,7 +71,7 @@ public class VentasController {
         detallesTabla.setItems(detallesActuales);
 
         FilteredList<Producto> productosMantenibles =
-                new FilteredList<>(AppData.productos,
+                new FilteredList<>(productos,
                         p -> p instanceof Mantenible);
 
         productoMantCombo.setItems(productosMantenibles);
@@ -89,7 +102,8 @@ public class VentasController {
         colFechaVenta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFecha().format(formatoFecha)));
         colClienteVenta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
         colTotalVenta.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getTotal())));
-        tablaVentas.setItems(AppData.ventas);
+        ventas.setAll(ventaRepository.listarTodos());
+        tablaVentas.setItems(ventas);
 
         // Detalle de la venta seleccionada
         colProductoDetalle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProducto().getNombre()));
@@ -111,8 +125,8 @@ public class VentasController {
         colClienteMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
         colDescripcionMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDescripcion()));
         colCostoMantencion.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getCosto())));
-        tablaMantenciones.setItems(AppData.mantenciones);
-    }
+        mantenciones.setAll(mantencionRepository.listarTodos());
+        tablaMantenciones.setItems(mantenciones);    }
 
     @FXML private void agregarDetalle() {
         try {
@@ -136,62 +150,166 @@ public class VentasController {
         actualizarTotal();
     }
 
-    @FXML private void registrarVenta() {
+
+    @FXML
+    private void registrarVenta() {
         try {
-            if (detallesActuales.isEmpty()) throw new IllegalArgumentException("Agrega al menos un producto a la venta.");
-            Cliente cliente = obtenerCliente(nombreClienteField, rutClienteField, correoClienteField, telefonoClienteField);
-            Venta venta = new Venta(AppData.siguienteVentaId(), LocalDate.now(), cliente);
+
+            if (detallesActuales.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Agrega al menos un producto a la venta."
+                );
+            }
+
+            // 1. Validar el stock antes de registrar la venta
             for (DetalleVenta d : detallesActuales) {
-                if (d.getCantidad() > d.getProducto().getStock()) throw new IllegalArgumentException("Stock insuficiente para " + d.getProducto().getNombre());
+
+                if (d.getCantidad() > d.getProducto().getStock()) {
+                    throw new IllegalArgumentException(
+                            "Stock insuficiente para " +
+                                    d.getProducto().getNombre()
+                    );
+                }
+            }
+            ventas.setAll(ventaRepository.listarTodos());
+
+            // 2. Obtener o registrar al cliente
+            Cliente cliente = obtenerCliente(
+                    nombreClienteField,
+                    rutClienteField,
+                    correoClienteField,
+                    telefonoClienteField
+            );
+
+            // 3. Crear una venta nueva
+            Venta venta = new Venta(LocalDate.now(), cliente);
+
+            for (DetalleVenta d : detallesActuales) {
                 venta.agregarDetalle(d);
             }
-            for (DetalleVenta d : detallesActuales) d.getProducto().setStock(d.getProducto().getStock() - d.getCantidad());
-            AppData.clientes.add(cliente);
-            AppData.ventas.add(venta);
-            ventaEstadoLabel.setText("Venta N° " + venta.getIdVenta() + " registrada. Total: " + moneda(venta.getTotal()));
+
+            // 4. Guardar la venta y sus detalles en MySQL
+            ventaRepository.guardar(venta);
+
+            // 5. Descontar el stock de los productos
+            for (DetalleVenta d : detallesActuales) {
+
+                Producto producto = d.getProducto();
+
+                producto.setStock(
+                        producto.getStock() - d.getCantidad()
+                );
+
+                productoRepository.actualizar(producto);
+            }
+
+            // 6. Mostrar confirmación
+            ventaEstadoLabel.setText(
+                    "Venta N° " + venta.getIdVenta() +
+                            " registrada. Total: " + moneda(venta.getTotal())
+            );
+
+            // 7. Limpiar los datos del formulario
             detallesActuales.clear();
             actualizarTotal();
             limpiarClienteVenta();
-        } catch (IllegalArgumentException e) { aviso("No se pudo registrar la venta", e.getMessage()); }
+
+        } catch (IllegalArgumentException e) {
+
+            aviso("No se pudo registrar la venta", e.getMessage());
+
+        } catch (RuntimeException e) {
+
+            aviso("Error al registrar la venta", e.getMessage());
+        }
     }
 
-    @FXML private void registrarMantencion() {
+
+
+    @FXML
+    private void registrarMantencion() {
         try {
+
             Producto p = productoMantCombo.getValue();
-            if (!(p instanceof Mantenible mantenible)) throw new IllegalArgumentException("Selecciona un instrumento o amplificador.");
-            Cliente cliente = obtenerCliente(mantNombreField, mantRutField, mantCorreoField, mantTelefonoField);
-            Mantencion m = new Mantencion(AppData.siguienteMantencionId(), LocalDate.now(), cliente, mantenible);
-            AppData.clientes.add(cliente);
-            AppData.mantenciones.add(m);
-            mantEstadoLabel.setText("Mantención N° " + m.getIdMantencion() + " registrada. Costo: " + moneda(m.getCosto()));
+
+            if (!(p instanceof Mantenible mantenible)) {
+                throw new IllegalArgumentException(
+                        "Selecciona un instrumento o amplificador."
+                );
+            }
+
+            // 1. Obtener o registrar al cliente
+            Cliente cliente = obtenerCliente(
+                    mantNombreField,
+                    mantRutField,
+                    mantCorreoField,
+                    mantTelefonoField
+            );
+
+            // 2. Crear una mantención nueva
+            Mantencion m = new Mantencion(
+                    LocalDate.now(),
+                    cliente,
+                    mantenible
+            );
+
+            // 3. Guardar en MySQL
+            mantencionRepository.guardar(m);
+
+            // 4. Actualizar el historial
+            mantenciones.setAll(mantencionRepository.listarTodos());
+
+            // 5. Mostrar confirmación
+            mantEstadoLabel.setText(
+                    "Mantención N° " + m.getIdMantencion() +
+                            " registrada. Costo: " + moneda(m.getCosto())
+            );
+
+            // 6. Limpiar formulario
             limpiarClienteMantencion();
-        } catch (IllegalArgumentException e) { aviso("No se pudo registrar la mantención", e.getMessage()); }
+
+        } catch (IllegalArgumentException e) {
+
+            aviso("No se pudo registrar la mantención", e.getMessage());
+
+        } catch (RuntimeException e) {
+
+            aviso("Error al registrar la mantención", e.getMessage());
+        }
     }
+
 
     private Cliente obtenerCliente(TextField nombre, TextField rut,
                                    TextField correo, TextField telefono) {
 
         String rutIngresado = rut.getText().trim();
 
-        // Buscar si el cliente ya existe
-        for (Cliente cliente : AppData.clientes) {
-            if (cliente.getRut().equalsIgnoreCase(rutIngresado)) {
-                cliente.setNombre(nombre.getText().trim());
-                cliente.setCorreo(correo.getText().trim());
-                cliente.setTelefono(telefono.getText().trim());
+        // Buscar si el cliente ya existe en la base de datos
+        Cliente cliente = clienteRepository.buscarPorRut(rutIngresado);
 
-                return cliente;
-            }
+        if (cliente != null) {
+
+            // Actualizar sus datos
+            cliente.setNombre(nombre.getText().trim());
+            cliente.setCorreo(correo.getText().trim());
+            cliente.setTelefono(telefono.getText().trim());
+
+            clienteRepository.actualizar(cliente);
+
+            return cliente;
         }
 
-        // Si no existe, crear uno nuevo
-        return new Cliente(
-                AppData.siguienteClienteId(),
+        // Si no existe, crear y guardar un cliente nuevo
+        Cliente nuevoCliente = new Cliente(
                 nombre.getText().trim(),
                 rutIngresado,
                 correo.getText().trim(),
                 telefono.getText().trim()
         );
+
+        clienteRepository.guardar(nuevoCliente);
+
+        return nuevoCliente;
     }
     private void mostrarInfoMantencion() {
         Producto p = productoMantCombo.getValue();

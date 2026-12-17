@@ -19,6 +19,13 @@ public class Venta {
         this.total = 0;
     }
 
+    public Venta(LocalDate fecha, Cliente cliente) {
+        setFecha(fecha);
+        setCliente(cliente);
+        this.detalles = new ArrayList<>();
+        this.total = 0;
+    }
+
     public void setIdVenta(int idVenta) {
         if (idVenta <= 0) {
             throw new IllegalArgumentException("El ID de la venta debe ser mayor que cero.");

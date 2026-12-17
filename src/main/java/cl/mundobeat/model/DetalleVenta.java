@@ -1,14 +1,28 @@
 package cl.mundobeat.model;
 
+
+
 public class DetalleVenta {
     private Producto producto;
     private int cantidad;
     private double subtotal;
+    private double precioUnitario;
+
 
     public DetalleVenta(Producto producto, int cantidad) {
+        this(producto, cantidad, producto.calcularPrecioFinal());
+    }
+
+    public DetalleVenta(Producto producto, int cantidad, double precioUnitario) {
         setProducto(producto);
         setCantidad(cantidad);
-        this.subtotal = producto.calcularPrecioFinal() * cantidad;  //el subtotal no es un parámetro que se ingrese. Se calcula a raíz de otros métodos.
+
+        if (precioUnitario < 0) {
+            throw new IllegalArgumentException("El precio no puede ser negativo.");
+        }
+
+        this.precioUnitario = precioUnitario;
+        this.subtotal = precioUnitario * cantidad;
     }
 
     public void setProducto(Producto producto) {
@@ -35,4 +49,10 @@ public class DetalleVenta {
     public double getSubtotal() {
         return subtotal;
     }
+
+    public double getPrecioUnitario() {
+        return precioUnitario;
+    }
+
+
 }

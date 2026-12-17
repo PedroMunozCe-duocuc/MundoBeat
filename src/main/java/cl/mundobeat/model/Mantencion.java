@@ -9,15 +9,29 @@ public class Mantencion {
     private Cliente cliente;
     private Mantenible producto;
 
+    private double costo;
+    private String descripcion;
+
+
 
     public Mantencion(int idMantencion, LocalDate fecha,
                       Cliente cliente, Mantenible producto) {
 
+        this(fecha, cliente, producto);
         setIdMantencion(idMantencion);
+    }
+
+    public Mantencion(LocalDate fecha, Cliente cliente,
+                      Mantenible producto) {
+
         setFecha(fecha);
         setCliente(cliente);
         setProducto(producto);
+
+        this.costo = producto.calcularCostoMantencion();
+        this.descripcion = producto.descripcionMantencion();
     }
+
     public void setIdMantencion(int idMantencion) {
         if (idMantencion <= 0) {
             throw new IllegalArgumentException(
@@ -50,6 +64,21 @@ public class Mantencion {
         this.producto = producto;
     }
 
+    public void setCosto(double costo) {
+        if (costo < 0) {
+            throw new IllegalArgumentException("El costo no puede ser negativo.");
+        }
+        this.costo = costo;
+    }
+
+    public void setDescripcion(String descripcion) {
+        if (descripcion == null || descripcion.trim().isEmpty()) {
+            throw new IllegalArgumentException("La descripción no puede estar vacía.");
+        }
+        this.descripcion = descripcion.trim();
+    }
+
+
     public int getIdMantencion() {
         return idMantencion;
     }
@@ -70,9 +99,10 @@ public class Mantencion {
 
 
     public double getCosto() {
-        return producto.calcularCostoMantencion();
+        return costo;
     }
+
     public String getDescripcion() {
-        return producto.descripcionMantencion();
+        return descripcion;
     }
 }
