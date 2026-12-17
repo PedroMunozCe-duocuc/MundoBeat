@@ -191,17 +191,8 @@ public class VentasController {
             // 4. Guardar la venta y sus detalles en MySQL
             ventaRepository.guardar(venta);
 
-            // 5. Descontar el stock de los productos
-            for (DetalleVenta d : detallesActuales) {
-
-                Producto producto = d.getProducto();
-
-                producto.setStock(
-                        producto.getStock() - d.getCantidad()
-                );
-
-                productoRepository.actualizar(producto);
-            }
+            // 5. Actualizar los productos desde MySQL
+            productos.setAll(productoRepository.listarTodos());
 
             // 6. Mostrar confirmación
             ventaEstadoLabel.setText(

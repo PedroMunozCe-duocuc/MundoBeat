@@ -102,7 +102,11 @@ public class ClienteDAOImpl implements ClienteDAO{
             ps.setString(4, cliente.getTelefono());
             ps.setInt(5, cliente.getIdCliente());
 
-            ps.executeUpdate();
+            int filasActualizadas = ps.executeUpdate();
+
+            if (filasActualizadas != 1) {
+                throw new SQLException("No se encontró el cliente que se desea actualizar.");
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error al actualizar el cliente", e);

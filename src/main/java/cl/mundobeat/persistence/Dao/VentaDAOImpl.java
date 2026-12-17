@@ -44,7 +44,11 @@ public class VentaDAOImpl implements VentaDAO {
                 psVenta.setInt(2, venta.getCliente().getIdCliente());
                 psVenta.setDouble(3, venta.getTotal());
 
-                psVenta.executeUpdate();
+                int filasInsertadas = psVenta.executeUpdate();
+
+                if (filasInsertadas != 1) {
+                    throw new SQLException("No se pudo registrar la venta.");
+                }
 
                 // Recuperar el ID generado por MySQL
                 try (ResultSet rs = psVenta.getGeneratedKeys()) {
@@ -64,13 +68,46 @@ public class VentaDAOImpl implements VentaDAO {
                     psDetalle.setInt(1, venta.getIdVenta());
                     psDetalle.setString(2, detalle.getProducto().getCodigo());
                     psDetalle.setInt(3, detalle.getCantidad());
-                    psDetalle.setDouble(4, detalle.getProducto().getPrecio());
+                    psDetalle.setDouble(4, detalle.getPrecioUnitario());
                     psDetalle.setDouble(5, detalle.getSubtotal());
 
                     psDetalle.addBatch();
                 }
 
-                psDetalle.executeBatch();
+                int[] resultados = psDetalle.executeBatch();
+
+                if (resultados.length != venta.getDetalles().size()) {
+                    throw new SQLException("No se pudieron registrar todos los detalles de la venta.");
+                }
+
+                // 3. Descontar el stock dentro de la misma transacción
+                String sqlStock = """
+                UPDATE producto
+                SET stock = stock - ?
+                WHERE codigo = ? AND stock >= ?
+                """;
+
+                        try (PreparedStatement psStock = conexion.prepareStatement(sqlStock)) {
+
+                            for (DetalleVenta detalle : venta.getDetalles()) {
+
+                                int cantidad = detalle.getCantidad();
+                                String codigo = detalle.getProducto().getCodigo();
+
+                                psStock.setInt(1, cantidad);
+                                psStock.setString(2, codigo);
+                                psStock.setInt(3, cantidad);
+
+                                int filasActualizadas = psStock.executeUpdate();
+
+                                if (filasActualizadas != 1) {
+                                    throw new SQLException(
+                                            "Stock insuficiente o producto inexistente: " + codigo
+                                    );
+                                }
+                            }
+                        }
+
             }
 
             // 3. Confirmar la transacción
