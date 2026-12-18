@@ -1,6 +1,5 @@
 package cl.mundobeat.controller;
 
-import cl.mundobeat.AppData;
 import cl.mundobeat.interfaces.Mantenible;
 import cl.mundobeat.model.*;
 import javafx.beans.property.SimpleStringProperty;
@@ -47,10 +46,16 @@ public class VentasController {
     private final ObservableList<Mantencion> mantenciones = FXCollections.observableArrayList();
     private final ObservableList<Producto> productos =
             FXCollections.observableArrayList();
+    private boolean avisoConexionMostrado;
 
     @FXML
     private void initialize() {
-        productos.setAll(productoRepository.listarTodos());
+        avisoConexionMostrado = false;
+        try {
+            productos.setAll(productoRepository.listarTodos());
+        } catch (RuntimeException ex) {
+            avisoConexion(ex);
+        }
         productoCombo.setItems(productos);
         productoCombo.setCellFactory(list -> new ListCell<>() {
             @Override protected void updateItem(Producto p, boolean empty) {
@@ -93,7 +98,7 @@ public class VentasController {
         actualizarTotal();
     }
 
-    /** Conecta las pestañas de historial con las listas compartidas de AppData. */
+    /** Conecta las pestañas de historial con los datos obtenidos desde la base de datos. */
     private void configurarHistoriales() {
         DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -102,7 +107,11 @@ public class VentasController {
         colFechaVenta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFecha().format(formatoFecha)));
         colClienteVenta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
         colTotalVenta.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getTotal())));
-        ventas.setAll(ventaRepository.listarTodos());
+        try {
+            ventas.setAll(ventaRepository.listarTodos());
+        } catch (RuntimeException ex) {
+            avisoConexion(ex);
+        }
         tablaVentas.setItems(ventas);
 
         // Detalle de la venta seleccionada
@@ -125,7 +134,11 @@ public class VentasController {
         colClienteMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCliente().getNombre()));
         colDescripcionMantencion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDescripcion()));
         colCostoMantencion.setCellValueFactory(c -> new SimpleStringProperty(moneda(c.getValue().getCosto())));
-        mantenciones.setAll(mantencionRepository.listarTodos());
+        try {
+            mantenciones.setAll(mantencionRepository.listarTodos());
+        } catch (RuntimeException ex) {
+            avisoConexion(ex);
+        }
         tablaMantenciones.setItems(mantenciones);    }
 
     @FXML private void agregarDetalle() {
@@ -323,5 +336,15 @@ public class VentasController {
     private void aviso(String titulo, String mensaje) {
         Alert a = new Alert(Alert.AlertType.WARNING, mensaje, ButtonType.OK);
         a.setTitle("MundoBeat"); a.setHeaderText(titulo); a.showAndWait();
+    }
+    private void avisoConexion(RuntimeException ex) {
+        if (avisoConexionMostrado) return;
+        avisoConexionMostrado = true;
+        Alert a = new Alert(Alert.AlertType.ERROR,
+                "No se pudo conectar con la base de datos.\n" +
+                "Verifica que el servidor MySQL esté encendido y vuelve a abrir la ventana.\n\n" +
+                "Detalle: " + ex.getMessage(),
+                ButtonType.OK);
+        a.setTitle("MundoBeat"); a.setHeaderText("Sin conexión a la base de datos"); a.showAndWait();
     }
 }
